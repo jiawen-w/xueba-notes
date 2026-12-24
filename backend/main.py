@@ -43,7 +43,10 @@ app.add_middleware(
 
 # 云上用 /tmp，本地用 ~/Downloads/bili_tutorial
 OUTPUT_DIR = Path(os.environ.get("OUTPUT_DIR", "/tmp/bili_tutorial"))
-COOKIE_PATH = OUTPUT_DIR / "cookies.txt"
+import tempfile
+
+# Keep session data outside the public frames directory.
+COOKIE_PATH = Path(tempfile.mkdtemp(prefix="xueba-session-")) / "cookies.txt"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ── 内存任务存储 ──────────────────────────────────────────────────────────────
@@ -191,13 +194,13 @@ async def api_upload_cookies(file: UploadFile = File(...)):
     content = await file.read()
     COOKIE_PATH.write_bytes(content)
     btt.BILI_COOKIE_FILE = str(COOKIE_PATH)
-    return {"path": str(COOKIE_PATH), "size": len(content)}
+    return {"size": len(content)}
 
 
 @app.get("/api/cookie-status")
 async def api_cookie_status():
     exists = COOKIE_PATH.exists()
-    return {"uploaded": exists, "path": str(COOKIE_PATH) if exists else None}
+    return {"uploaded": exists}
 
 
 # ── 后台任务 ──────────────────────────────────────────────────────────────────
@@ -251,5 +254,11 @@ async def _run_job(job_id: str, urls: list[str]):
 
 # ── 关键帧图片静态服务 ──────────────────────────────────────────────────────────
 
-if OUTPUT_DIR.exists():
-    app.mount("/files", StaticFiles(directory=str(OUTPUT_DIR)), name="files")
+class FrameFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        if Path(path).suffix.lower() not in {".jpg", ".jpeg", ".webp", ".png", ".gif"}:
+            raise HTTPException(status_code=404)
+        return await super().get_response(path, scope)
+
+
+app.mount("/files", FrameFiles(directory=str(OUTPUT_DIR)), name="files")
