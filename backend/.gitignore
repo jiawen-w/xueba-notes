@@ -1,0 +1,18 @@
+# 本地密钥文件（绝对不能提交！）
+*_local.*
+*.local.py
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 输出文件
+/tmp/
+
+# macOS
+.DS_Store
+
+.env*
+*cookies*.txt

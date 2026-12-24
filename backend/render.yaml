@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: xueba-backend
+    rootDir: backend
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AI_BASE_URL
+        value: https://ark.cn-beijing.volces.com/api/coding
+      - key: AI_MODEL
+        value: doubao-seed-2.0-pro
+      - key: AI_FAST_MODEL
+        value: deepseek-v3.2
+      - key: WHISPER_MODEL
+        value: base
+      - key: OUTPUT_DIR
+        value: /tmp/bili_tutorial
+      - key: BILI_BROWSER
+        value: ""     # 服务器上没有浏览器，禁用 cookie 提取
+      - key: AI_API_KEY
+        sync: false   # 在 Render 控制台手动填入，不写进代码
